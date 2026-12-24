@@ -13,6 +13,6 @@ const CARTAS = [
     detalle: "Para el 25 de diciembre",
     icono: "🎄",
     archivo: "navidad.html",
-    abre: "2026-12-25T00:00:00-05:00"
+    abre: "2026-12-20T00:00:00-05:00"
   }
 ];
