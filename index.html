@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para Maria</title>
+<style>
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#fbf3e8,#f1dcc8) fixed;font-family:Georgia,'Times New Roman',serif;color:#5b4636;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;box-sizing:border-box}
+h1{font-weight:normal;color:#b5694f;margin:0 0 4px;font-size:2rem;text-align:center}
+.sub{margin:0 0 26px;font-style:italic;text-align:center}
+#lista{width:min(300px,84vw);display:flex;flex-direction:column;gap:22px}
+.c{position:relative;width:100%;aspect-ratio:3/2;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;transition:margin .5s;-webkit-tap-highlight-color:transparent;animation:flota 3.5s ease-in-out infinite}
+.c:nth-child(even){animation-delay:-1.7s}
+@keyframes flota{50%{translate:0 -6px}}
+.c>span{position:absolute;display:block}
+.fondo{inset:0;background:#d9a98f;border-radius:10px;box-shadow:0 12px 22px rgba(91,70,54,.3)}
+.hoja{left:7%;right:7%;top:8%;height:84%;background:#fffaf2;border-radius:6px;padding:12px 10px;box-sizing:border-box;box-shadow:0 -3px 10px rgba(91,70,54,.25);transition:transform .6s cubic-bezier(.3,1.4,.5,1);z-index:1}
+.t,.d{display:block}
+.t{font-size:1.2rem;color:#b5694f}
+.d{font-size:.85rem;font-style:italic;margin-top:2px}
+.frente{inset:0;background:#ecc9b4;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:10px;z-index:2}
+.frente::after{content:"";position:absolute;inset:0;background:#f3d9c8;clip-path:polygon(0 100%,50% 48%,100% 100%)}
+.sello{left:50%;top:55%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#b5694f;display:grid!important;place-items:center;font-size:1.6rem;z-index:3;box-shadow:0 4px 8px rgba(91,70,54,.35)}
+.c.asoma{margin-top:64px;animation:none}
+.c.asoma .hoja{transform:translateY(-48%)}
+.lock{filter:saturate(.55)}
+</style>
+</head>
+<body>
+<h1>Para Maria</h1>
+<p class="sub">Toca un sobre</p>
+<div id="lista"></div>
+<script src="cartas.js"></script>
+<script>
+const lista = document.getElementById("lista");
+function falta(ms){
+  const m = Math.ceil(ms/60000), d = Math.floor(m/1440), h = Math.floor(m%1440/60);
+  return (d ? d+" d " : "") + (h ? h+" h " : "") + (m%60) + " min";
+}
+const sobres = CARTAS.map(c=>{
+  const el = document.createElement("button");
+  el.className = "c";
+  el.innerHTML = '<span class="fondo"></span><span class="hoja"><span class="t"></span><span class="d"></span></span><span class="frente"></span><span class="sello"></span>';
+  el.querySelector(".t").textContent = c.titulo;
+  const cerrada = ()=> c.abre && Date.now() < new Date(c.abre);
+  const pintar = ()=>{
+    const no = cerrada();
+    el.classList.toggle("lock", !!no);
+    el.querySelector(".sello").textContent = no ? "🔒" : c.icono;
+    el.querySelector(".d").textContent = no ? "Se abre en " + falta(new Date(c.abre) - Date.now())
+      : el.classList.contains("asoma") ? "Toca otra vez para abrir" : c.detalle;
+  };
+  // primer toque: se asoma; segundo toque: abre
+  el.onclick = ()=>{
+    if(el.classList.contains("asoma") && !cerrada()){ location.href = c.archivo; return; }
+    sobres.forEach(o=>{ o.el.classList.toggle("asoma", o.el === el); o.pintar(); });
+  };
+  lista.appendChild(el);
+  return {el, pintar};
+});
+sobres.forEach(o=>o.pintar());
+setInterval(()=>sobres.forEach(o=>o.pintar()), 15000);
+</script>
+</body>
+</html>
